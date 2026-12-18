@@ -106,7 +106,9 @@ local function update_drag(e,mx,my,alt,shift)
   d.last_x,d.last_y,d.last_alt,d.last_shift=mx,my,alt,shift
   if d.kind=='notes' and math.abs(my-d.y)>2 then d.moved=true end
   local lower,upper=Workspace.bounds(e)
-  if d.kind=='pan' then e.view.start=clamp(d.start-(mx-d.x)*d.seconds,lower,math.max(lower,upper-e.view.span));e.view.top=d.top+(my-d.y)*d.semitones
+  if d.kind=='pan' then
+    if math.abs(mx-d.x)+math.abs(my-d.y)>3 then d.moved=true end
+    e.view.start=clamp(d.start-(mx-d.x)*d.seconds,lower,math.max(lower,upper-e.view.span));e.view.top=d.top+(my-d.y)*d.semitones
   elseif d.kind=='tsel' then
     if math.abs(mx-d.x)>3 then d.moved=true end
     if d.moved and e.snapshot then
@@ -1196,8 +1198,7 @@ function M.canvas(im,ctx,e,w,h)
         e.drag={kind='select',button=0,x=mx,y=my,time=mt,pitch=v.top-(my-top)/height*v.rows,seconds=v.span/width,semitones=v.rows/height,selected=Notes.copy(e.selected)}
       else
         e.selected={}
-        if e.snapshot then e.r.SetEditCurPos2(e.project,e.snapshot.pos+clamp(mt,lower,upper),false,false) end
-        e.drag={kind='pan',button=0,x=mx,y=my,start=v.start,top=v.top,seconds=v.span/width,semitones=v.rows/height}
+        e.drag={kind='pan',button=0,time=clamp(mt,lower,upper),x=mx,y=my,start=v.start,top=v.top,seconds=v.span/width,semitones=v.rows/height}
       end
     end
     if Hotkeys.pressed(im,ctx,'split') then e:split(mt) end
@@ -1224,8 +1225,11 @@ function M.canvas(im,ctx,e,w,h)
       elseif d.before and d.changed then
         local mode;if d.kind=='bounds' and not e.state.fx_guid then mode='metadata' end
         e:commit(d.before,'edit pitch '..d.kind,mode)
-      elseif d.kind=='tsel' then
-        if not d.moved and e.snapshot then e.r.SetEditCurPos2(e.project,e.snapshot.pos+d.time,false,false) end
+      elseif d.kind=='tsel' or (d.kind=='pan' and d.button==0) then
+        if not d.moved and e.snapshot then
+          local playing=(e.r.GetPlayStateEx(e.project) & 7)==1
+          e.r.SetEditCurPos2(e.project,e.snapshot.pos+d.time,false,playing and M.options.seek_on_click~=false)
+        end
       elseif d.kind=='select' then
     e.selected=Notes.copy(d.selected)
     local ta,tb=math.min(d.time,d.time+(mx-d.x)*d.seconds),math.max(d.time,d.time+(mx-d.x)*d.seconds)

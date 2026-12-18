@@ -1,2 +1,2 @@
 -- @noindex
-return {version='0.18.8'}
+return {version='0.18.9'}

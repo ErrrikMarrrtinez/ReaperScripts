@@ -1055,6 +1055,7 @@ function M.body(host,im,ctx,app)
   ch=ch-M.BOTTOM_H -- нижняя панель (режим, транспорт, Tune)
   PitchUI.options.ghost_button=true
   PitchUI.options.follow=host.settings==nil or host.settings.follow~=false -- следить за курсором (Settings; по умолчанию вкл.)
+  PitchUI.options.seek_on_click=not host.settings or host.settings.seek_on_click~=false
   PitchUI.options.autoscroll=host.settings~=nil and host.settings.autoscroll==true -- автоскролл как в FL (Settings)
   PitchUI.options.scroll_pos=({.22,.5,.78})[host.settings and host.settings.scroll_pos or 1] or .22
   PitchUI.options.smooth=host.settings==nil or host.settings.smooth~=false -- плавный скролл/зум (отключается в Settings)

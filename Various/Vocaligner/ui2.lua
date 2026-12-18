@@ -26,6 +26,7 @@ local theme={
 -- ===== размеры и цвета оболочки =====
 local S={tooltips=true,delay=0.35,smooth=true,anim=true,autoscroll=true,scroll_pos=1}
 -- «Hide cursor while dragging» — общая настройка всех перетаскиваемых виджетов (ui2/drag.lua); по умолчанию включена
+S.seek_on_click=reaper.GetExtState('Vocaligner ui','seek_on_click')~='0'
 S.hide_cursor=reaper.GetExtState('Vocaligner ui','hide_cursor')~='0'
 S.fast_motion=reaper.GetExtState('Vocaligner ui','fast_motion')~='0'
 S.center_lines=reaper.GetExtState('Vocaligner ui','pitch_center_lines')=='1' -- пунктир по центру строк редактора Pitch (по умолчанию выкл.)
@@ -551,6 +552,11 @@ local function settings_modal()
           ImGui.SameLine(ctx)
           if ImGui.RadioButton(ctx,'Tuning##note_colors',S.tuning_colors) then S.tuning_colors=true;reaper.SetExtState('Vocaligner ui','pitch_note_colors','tuning',true) end
           if ImGui.IsItemHovered(ctx) then ImGui.SetTooltip(ctx,'Tuning: like "Color: Tuning" in the Pitch Meter. Note centre within 10 cents of the semitone is green, within 25 cents yellow, further red.') end
+          local seek_changed,seek=ImGui.Checkbox(ctx,'Seek playback on click',S.seek_on_click)
+          if seek_changed then
+            S.seek_on_click=seek
+            reaper.SetExtState('Vocaligner ui','seek_on_click',seek and '1' or '0',true)
+          end
           local fl;fl,v=ImGui.Checkbox(ctx,'Follow the edit / play cursor',S.follow)
           if fl then S.follow=v;reaper.SetExtState('Vocaligner ui','follow_cursor',v and '1' or '0',true) end
           if not S.follow then ImGui.BeginDisabled(ctx,true) end
